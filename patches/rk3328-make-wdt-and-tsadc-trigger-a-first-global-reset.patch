@@ -7,8 +7,8 @@ Subject: [PATCH] rockchip: rk3328: Make WDT and TSADC trigger a first global
 Set wdt_glb_srst_ctrl and tsadc_glb_srst_ctrl in CRU_GLB_CNT_TH so watchdog
 and TSADC resets trigger a first global reset (resetting GRF and GPIOs).
 ---
- arch/arm/mach-rockchip/rk3328/rk3328.c | 14 ++++++++++++++
- 1 file changed, 14 insertions(+)
+ arch/arm/mach-rockchip/rk3328/rk3328.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
 
 diff --git a/arch/arm/mach-rockchip/rk3328/rk3328.c b/arch/arm/mach-rockchip/rk3328/rk3328.c
 index 12ad17d9e8b..af574aa762a 100644
@@ -28,7 +28,7 @@ index 12ad17d9e8b..af574aa762a 100644
  
  #define CRU_BASE		0xFF440000
  #define GRF_BASE		0xFF100000
-@@ -63,10 +66,21 @@ struct mm_region *mem_map = rk3328_mem_map;
+@@ -63,10 +66,20 @@ struct mm_region *mem_map = rk3328_mem_map;
  int arch_cpu_init(void)
  {
  #ifdef CONFIG_XPL_BUILD

@@ -9,9 +9,14 @@ fi
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "${ROOT}"
 
+SUDO=""
+if [ "$(id -u)" -ne 0 ]; then
+  SUDO="sudo"
+fi
+
 # Prepare compile environment (Ubuntu 24.04+)
-sudo apt-get update
-sudo apt-get install -y \
+${SUDO} apt-get update
+${SUDO} env DEBIAN_FRONTEND=noninteractive apt-get install -y \
   bc bison build-essential device-tree-compiler flex \
   gcc-aarch64-linux-gnu libgnutls28-dev libpython3-dev libssl-dev \
   python3 python3-dev python3-pyelftools python3-setuptools swig uuid-dev wget
