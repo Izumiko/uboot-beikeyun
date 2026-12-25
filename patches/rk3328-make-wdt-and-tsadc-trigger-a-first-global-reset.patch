@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Chris Slothouber <chris@praqsys.net>
+Date: Wed, 9 Dec 2026 02:47:25 -0800
+Subject: [PATCH] rockchip: rk3328: Make WDT and TSADC trigger a first global
+ reset
+
+Set wdt_glb_srst_ctrl and tsadc_glb_srst_ctrl in CRU_GLB_CNT_TH so watchdog
+and TSADC resets trigger a first global reset (resetting GRF and GPIOs).
+---
+ arch/arm/mach-rockchip/rk3328/rk3328.c | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/arch/arm/mach-rockchip/rk3328/rk3328.c b/arch/arm/mach-rockchip/rk3328/rk3328.c
+index 12ad17d9e8b..af574aa762a 100644
+--- a/arch/arm/mach-rockchip/rk3328/rk3328.c
++++ b/arch/arm/mach-rockchip/rk3328/rk3328.c
+@@ -5,10 +5,13 @@
+ 
+ #include <init.h>
+ #include <asm/arch-rockchip/bootrom.h>
++#include <asm/arch-rockchip/cru_rk3328.h>
+ #include <asm/arch-rockchip/hardware.h>
+ #include <asm/arch-rockchip/grf_rk3328.h>
+ #include <asm/arch-rockchip/uart.h>
+ #include <asm/armv8/mmu.h>
++#include <asm/io.h>
++#include <linux/bitops.h>
+ 
+ #define CRU_BASE		0xFF440000
+ #define GRF_BASE		0xFF100000
+@@ -63,10 +66,21 @@ struct mm_region *mem_map = rk3328_mem_map;
+ int arch_cpu_init(void)
+ {
+ #ifdef CONFIG_XPL_BUILD
++	struct rk3328_cru *cru = (struct rk3328_cru *)CRU_BASE;
+ 	u32 reg;
+ 
+ 	/* We do some SoC one time setting here. */
+ 
++	/*
++	 * Make the watchdog and TSADC trigger a first global reset
++	 * (CRU_GLB_CNT_TH wdt_glb_srst_ctrl, tsadc_glb_srst_ctrl). The default,
++	 * a second global reset, leaves the GRF and the GPIOs as they were, so
++	 * the BootROM may fail to reload and the board hangs instead of
++	 * rebooting.
++	 */
++	setbits_le32(&cru->glb_cnt_th, BIT(15) | BIT(14));
++
+ 	/* Disable the ddr secure region setting to make it non-secure */
+ 	rk_setreg(FW_DDR_CON_REG, 0x200);
+ 

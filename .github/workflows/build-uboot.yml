@@ -1,27 +1,32 @@
-on: [push, pull_request]
+name: Build U-Boot
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   uboot:
-    # The host should always be Linux
     runs-on: ubuntu-latest
     name: Build U-Boot
     steps:
-      - uses: actions/checkout@v2.1.0
-        name: checkout src
-        id: checkout
+      - uses: actions/checkout@v4
+        name: Checkout source
+
       - name: Compile U-Boot
-        id: compile
-        run: |
-            bash build.sh
+        run: bash build.sh
 
       - name: Release
-        uses: softprops/action-gh-release@v1
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.UBOOT_VER }}
-          name: "U-Boot ${{ env.UBOOT_VER }} for beikeyun"
+          name: "U-Boot ${{ env.UBOOT_VER }} for Beikeyun P1"
           draft: true
           files: |
             uboot-*.tar.gz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
