@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Build U-Boot
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout source
 
       - name: Compile U-Boot
@@ -21,7 +21,7 @@ jobs:
 
       - name: Release
         if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.UBOOT_VER }}
           name: "U-Boot ${{ env.UBOOT_VER }} for Beikeyun P1"
